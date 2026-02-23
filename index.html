@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics Dashboard | Plataforma Predictiva</title>
+    <meta name="description" content="Dashboard Analítico Predictivo - Análisis de datos socioeconómicos, educación, salud y economía con herramientas descriptivas, predictivas y de escenarios." />
+    <meta name="keywords" content="analytics, dashboard, predictive, socioeconomic, education, health, economy, data visualization" />
+    <meta name="author" content="Analytics Platform" />
+    <meta name="theme-color" content="#0a1628" />
+
+    <meta property="og:title" content="Analytics Dashboard | Plataforma Predictiva" />
+    <meta property="og:description" content="Dashboard Analítico Predictivo para análisis socioeconómico con herramientas de predicción y escenarios." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Analytics" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <link rel="canonical" href="/" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Maze Usability Testing Script -->
+    <script>
+    (function (m, a, z, e) {
+      var s, t, u, v;
+      try {
+        t = m.sessionStorage.getItem('maze-us');
+      } catch (err) {}
+
+      if (!t) {
+        t = new Date().getTime();
+        try {
+          m.sessionStorage.setItem('maze-us', t);
+        } catch (err) {}
+      }
+
+      u = document.currentScript || (function () {
+        var w = document.getElementsByTagName('script');
+        return w[w.length - 1];
+      })();
+      v = u && u.nonce;
+
+      s = a.createElement('script');
+      s.src = z + '?apiKey=' + e;
+      s.async = true;
+      if (v) s.setAttribute('nonce', v);
+      a.getElementsByTagName('head')[0].appendChild(s);
+      m.mazeUniversalSnippetApiKey = e;
+    })(window, document, 'https://snippet.maze.co/maze-universal-loader.js', 'd01feb75-9b26-43f3-9043-89419a554e3a');
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
