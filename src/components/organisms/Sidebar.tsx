@@ -5,18 +5,15 @@ import {
   LineChart,
   Brain,
   Beaker,
-  Settings,
   ChevronLeft,
   ChevronRight,
   BarChart3,
-  HelpCircle,
   MapPin,
   Database,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface SidebarProps {
@@ -25,19 +22,20 @@ interface SidebarProps {
 }
 
 const mainNavItems = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Análisis' },
+  { id: 'overview', label: 'Vista General', icon: LayoutDashboard, group: 'Análisis' },
   { id: 'geographic', label: 'Análisis Geográfico', icon: MapPin, group: 'Análisis' },
-  { id: 'analysis', label: 'Análisis & Drivers', icon: LineChart, group: 'Análisis' },
+  { id: 'analysis', label: 'Correlación y Factores', icon: LineChart, group: 'Análisis' },
   { id: 'prediction', label: 'Centro de Predicción', icon: Brain, group: 'Inteligencia' },
   { id: 'scenarios', label: 'Lab. Prescriptivo', icon: Beaker, group: 'Inteligencia' },
   { id: 'data', label: 'Repositorio de Datos', icon: Database, group: 'Datos' },
 ];
 
-const secondaryNavItems = [
-  { id: 'reports', label: 'Reportes', icon: BarChart3 },
-  { id: 'settings', label: 'Configuración', icon: Settings },
-  { id: 'help', label: 'Ayuda', icon: HelpCircle },
-];
+// Secondary navigation removed per user request
+// const secondaryNavItems = [
+//   { id: 'reports', label: 'Reportes', icon: BarChart3 },
+//   { id: 'settings', label: 'Configuración', icon: Settings },
+//   { id: 'help', label: 'Ayuda', icon: HelpCircle },
+// ];
 
 export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -103,7 +101,7 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
               <BarChart3 className="h-4 w-4 text-primary-foreground" />
             </div>
             <span className="font-heading font-semibold text-sidebar-foreground">
-              Analytics EC
+              DataHub EPN
             </span>
           </motion.div>
         )}
@@ -154,49 +152,6 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
           ))}
         </nav>
       </ScrollArea>
-
-      {/* Secondary Navigation */}
-      <div className="border-t border-sidebar-border p-3">
-        {!isCollapsed && (
-          <span className="mb-2 block px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Sistema
-          </span>
-        )}
-        <div className="space-y-1">
-          {secondaryNavItems.map((item) => {
-            const Icon = item.icon;
-
-            const button = (
-              <Button
-                key={item.id}
-                variant="ghost"
-                className={cn(
-                  'w-full justify-start gap-3 text-sidebar-foreground/70 hover:text-sidebar-foreground',
-                  isCollapsed && 'justify-center px-2'
-                )}
-                data-maze="secondary-button"
-                data-maze-label={item.label}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                {!isCollapsed && <span>{item.label}</span>}
-              </Button>
-            );
-
-            if (isCollapsed) {
-              return (
-                <Tooltip key={item.id} delayDuration={0}>
-                  <TooltipTrigger asChild>{button}</TooltipTrigger>
-                  <TooltipContent side="right">
-                    <p>{item.label}</p>
-                  </TooltipContent>
-                </Tooltip>
-              );
-            }
-
-            return <div key={item.id}>{button}</div>;
-          })}
-        </div>
-      </div>
     </motion.aside>
   );
 }

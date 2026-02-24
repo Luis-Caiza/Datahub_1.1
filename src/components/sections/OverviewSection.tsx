@@ -26,7 +26,7 @@ import { ComparisonSelector } from '@/components/molecules/ComparisonSelector';
 import { ChartSkeleton, KPICardSkeleton } from '@/components/molecules/ChartSkeleton';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Area, ComposedChart, Cell, PieChart, Pie, Legend,
+  BarChart, Bar, Area, ComposedChart, Cell, PieChart, Pie, Legend, ScatterChart, Scatter,
 } from 'recharts';
 
 // ── Variable filter config ──────────────────────────────────────────
@@ -54,7 +54,7 @@ interface VariableConfig {
   getTopValue: (p: typeof provinciasEcuador[0]) => number;
   topFormatter: (v: number) => string;
   topMax: number;
-  secondaryCharts: [SecondaryChart, SecondaryChart];
+  secondaryCharts: SecondaryChart[];
 }
 
 const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
@@ -109,6 +109,20 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
         xKey: 'year',
         yFormatter: (v) => `${v}%`,
       },
+      {
+        title: 'Pirámide Poblacional por Grupos de Edad',
+        type: 'bar',
+        data: [
+          { grupo: '0-14', porcentaje: 26.8 },
+          { grupo: '15-24', porcentaje: 17.2 },
+          { grupo: '25-54', porcentaje: 41.5 },
+          { grupo: '55-64', porcentaje: 8.3 },
+          { grupo: '65+', porcentaje: 6.2 },
+        ],
+        dataKey: 'porcentaje',
+        xKey: 'grupo',
+        yFormatter: (v) => `${v}%`,
+      },
     ],
   },
   alfabetizacion: {
@@ -161,6 +175,20 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
         dataKey: 'desercion',
         xKey: 'year',
         yFormatter: (v) => `${v}%`,
+      },
+      {
+        title: 'Inversión en Educación por Nivel (Millones USD)',
+        type: 'bar',
+        data: [
+          { nivel: 'Inicial', inversion: 450 },
+          { nivel: 'Básica', inversion: 1200 },
+          { nivel: 'Bachillerato', inversion: 850 },
+          { nivel: 'Universidad', inversion: 680 },
+          { nivel: 'Posgrado', inversion: 120 },
+        ],
+        dataKey: 'inversion',
+        xKey: 'nivel',
+        yFormatter: (v) => `$${v}M`,
       },
     ],
   },
@@ -217,6 +245,20 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
           { name: 'Otras', value: 33, fill: 'hsl(var(--muted))' },
         ],
       },
+      {
+        title: 'Evolución Mortalidad Infantil (por 1000)',
+        type: 'line',
+        data: [
+          { year: '2019', mortalidad: 15.2 },
+          { year: '2020', mortalidad: 14.8 },
+          { year: '2021', mortalidad: 14.1 },
+          { year: '2022', mortalidad: 13.5 },
+          { year: '2023', mortalidad: 12.8 },
+        ],
+        dataKey: 'mortalidad',
+        xKey: 'year',
+        yFormatter: (v) => `${v}‰`,
+      },
     ],
   },
   pib: {
@@ -261,6 +303,21 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
         dataKey: 'valor',
         xKey: 'sector',
         yFormatter: (v) => `$${v}M`,
+      },
+      {
+        title: 'Variación Trimestral del PIB (%)',
+        type: 'line',
+        data: [
+          { trimestre: 'T1-22', variacion: 2.1 },
+          { trimestre: 'T2-22', variacion: 3.5 },
+          { trimestre: 'T3-22', variacion: 2.8 },
+          { trimestre: 'T4-22', variacion: 3.9 },
+          { trimestre: 'T1-23', variacion: 3.2 },
+          { trimestre: 'T2-23', variacion: 2.6 },
+        ],
+        dataKey: 'variacion',
+        xKey: 'trimestre',
+        yFormatter: (v) => `${v}%`,
       },
     ],
   },
@@ -320,6 +377,20 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
         xKey: 'year',
         yFormatter: (v) => v.toFixed(3),
       },
+      {
+        title: 'Índice de Desigualdad (Coef. Gini)',
+        type: 'line',
+        data: [
+          { year: '2019', gini: 0.474 },
+          { year: '2020', gini: 0.489 },
+          { year: '2021', gini: 0.468 },
+          { year: '2022', gini: 0.458 },
+          { year: '2023', gini: 0.452 },
+        ],
+        dataKey: 'gini',
+        xKey: 'year',
+        yFormatter: (v) => v.toFixed(3),
+      },
     ],
   },
   desempleo: {
@@ -374,6 +445,19 @@ const variableConfigs: Record<Exclude<VariableKey, 'todos'>, VariableConfig> = {
         ],
         dataKey: 'subempleo',
         xKey: 'year',
+        yFormatter: (v) => `${v}%`,
+      },
+      {
+        title: 'Tasa de Empleo por Género (%)',
+        type: 'bar',
+        data: [
+          { genero: 'Hombres', tasa: 96.8 },
+          { genero: 'Mujeres', tasa: 95.6 },
+          { genero: 'Jóvenes (18-29)', tasa: 92.8 },
+          { genero: 'Adultos (30-64)', tasa: 97.2 },
+        ],
+        dataKey: 'tasa',
+        xKey: 'genero',
         yFormatter: (v) => `${v}%`,
       },
     ],
@@ -451,7 +535,7 @@ export function OverviewSection() {
       {/* Section Header with Filter Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex-shrink-0 lg:max-w-md">
-          <h2 className="text-2xl font-heading font-bold">Overview Dashboard</h2>
+          <h2 className="text-2xl font-heading font-bold">Panel de Vista General</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Visión general de indicadores clave de Ecuador
           </p>
@@ -604,58 +688,60 @@ export function OverviewSection() {
         </div>
       )}
 
-      {/* Top Provinces Card — dynamic */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="font-heading flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-primary" />
-              Provincias Principales del Ecuador
-            </CardTitle>
-            <Badge variant="secondary">
-              Top 5 por {config ? config.topLabel : 'PIB'}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 sm:grid-cols-5">
-            {topProvincias.map((provincia, idx) => {
-              const topValue = config ? config.getTopValue(provincia) : provincia.pib;
-              const topMax = config ? config.topMax : 40;
-              const formattedValue = config ? config.topFormatter(topValue) : `${provincia.pib}%`;
+      {/* Top Provinces Card — dynamic (no mostrar en Resumen General) */}
+      {activeFilter !== 'todos' && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="font-heading flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-primary" />
+                Provincias Principales del Ecuador
+              </CardTitle>
+              <Badge variant="secondary">
+                Top 5 por {config ? config.topLabel : 'PIB'}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-5">
+              {topProvincias.map((provincia, idx) => {
+                const topValue = config ? config.getTopValue(provincia) : provincia.pib;
+                const topMax = config ? config.topMax : 40;
+                const formattedValue = config ? config.topFormatter(topValue) : `${provincia.pib}%`;
 
-              return (
-                <motion.div
-                  key={provincia.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="rounded-lg border border-border bg-secondary/30 p-4"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-muted-foreground">#{idx + 1}</span>
-                    <Badge variant="outline" className="text-xs">{provincia.region.toUpperCase()}</Badge>
-                  </div>
-                  <h4 className="font-semibold">{provincia.nombre}</h4>
-                  <div className="mt-3 space-y-2">
-                    <div>
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{config ? config.topLabel : 'PIB Nacional'}</span>
-                        <span className="font-medium text-foreground">{formattedValue}</span>
+                return (
+                  <motion.div
+                    key={provincia.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.1 }}
+                    className="rounded-lg border border-border bg-secondary/30 p-4"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium text-muted-foreground">#{idx + 1}</span>
+                      <Badge variant="outline" className="text-xs">{provincia.region.toUpperCase()}</Badge>
+                    </div>
+                    <h4 className="font-semibold">{provincia.nombre}</h4>
+                    <div className="mt-3 space-y-2">
+                      <div>
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>{config ? config.topLabel : 'PIB Nacional'}</span>
+                          <span className="font-medium text-foreground">{formattedValue}</span>
+                        </div>
+                        <Progress value={(topValue / topMax) * 100} className="mt-1 h-1.5" />
                       </div>
-                      <Progress value={(topValue / topMax) * 100} className="mt-1 h-1.5" />
+                      <div className="flex justify-between text-xs">
+                        <span className="text-muted-foreground">Población</span>
+                        <span className="font-medium">{(provincia.poblacion / 1000000).toFixed(2)}M</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-muted-foreground">Población</span>
-                      <span className="font-medium">{(provincia.poblacion / 1000000).toFixed(2)}M</span>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Forecasting Chart — dynamic */}
       {isLoading ? (
@@ -697,6 +783,9 @@ export function OverviewSection() {
             );
           })}
         </div>
+      ) : activeFilter === 'todos' ? (
+        // En modo "Resumen General" no mostramos el gráfico principal individual
+        null
       ) : (
         <Card>
           <CardHeader>
@@ -714,6 +803,7 @@ export function OverviewSection() {
                   elementId="overview-main-chart"
                   data={config ? config.chartData : pibTemporal}
                   filename={`${config ? config.label : 'PIB'}-forecast`}
+                  showDataExport={false}
                 />
               </div>
             </div>
@@ -747,193 +837,566 @@ export function OverviewSection() {
 
       {/* Secondary Charts — Dynamic based on filter */}
       {isLoading ? (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-3">
+          <ChartSkeleton showHeader height="h-56 sm:h-72" />
           <ChartSkeleton showHeader height="h-56 sm:h-72" />
           <ChartSkeleton showHeader height="h-56 sm:h-72" />
         </div>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
-          {config && config.secondaryCharts ? (
-            // Render dynamic charts based on active filter config
-            config.secondaryCharts.map((chart, index) => (
-              <Card key={index}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="font-heading">{chart.title}</CardTitle>
-                    <ExportButton
-                      elementId={`overview-secondary-chart-${index}`}
-                      data={chart.data}
-                      filename={`${chart.title.replace(/\s+/g, '-')}`}
-                      size="sm"
-                      variant="ghost"
+      ) : comparisonMode.active && comparisonMode.indicator1 && comparisonMode.indicator2 ? (
+        // Comparison Mode: Additional comparison visualizations
+        <div className="space-y-6">
+          {/* Direct Comparison Chart */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="font-heading">Comparación Directa de Indicadores</CardTitle>
+                <ExportButton
+                  elementId="comparison-direct-chart"
+                  data={[]}
+                  filename="comparacion-directa"
+                  size="sm"
+                  variant="ghost"
+                  showDataExport={false}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>].label} vs {variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>].label} (Normalizado Base 100 = 2019)
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div id="comparison-direct-chart" className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={(() => {
+                      const config1 = variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>];
+                      const config2 = variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>];
+
+                      // Normalize data to base 100 for fair comparison
+                      const data1 = config1.chartData;
+                      const data2 = config2.chartData;
+
+                      const base1 = data1.find(d => d.year === 2019)?.real || 1;
+                      const base2 = data2.find(d => d.year === 2019)?.real || 1;
+
+                      return data1.map((d1, i) => {
+                        const d2 = data2[i];
+                        return {
+                          year: d1.year,
+                          indicator1: d1.real ? (d1.real / base1) * 100 : null,
+                          indicator2: d2?.real ? (d2.real / base2) * 100 : null,
+                        };
+                      });
+                    })()}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="year" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[90, 115]} />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
+                      formatter={(value: number) => value?.toFixed(1)}
                     />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div id={`overview-secondary-chart-${index}`} className="h-56 sm:h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      {chart.type === 'bar' && (
-                        <BarChart data={chart.data}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                          <XAxis
-                            dataKey={chart.xKey}
-                            stroke="hsl(var(--muted-foreground))"
-                            fontSize={12}
-                          />
-                          <YAxis
-                            stroke="hsl(var(--muted-foreground))"
-                            fontSize={12}
-                            tickFormatter={chart.yFormatter}
-                          />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'hsl(var(--card))',
-                              border: '1px solid hsl(var(--border))',
-                              borderRadius: '8px',
-                            }}
-                          />
-                          <Bar dataKey={chart.dataKey} radius={[4, 4, 0, 0]} fill="hsl(var(--primary))" />
-                        </BarChart>
-                      )}
-                      {chart.type === 'line' && (
-                        <LineChart data={chart.data}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                          <XAxis
-                            dataKey={chart.xKey}
-                            stroke="hsl(var(--muted-foreground))"
-                            fontSize={12}
-                          />
-                          <YAxis
-                            stroke="hsl(var(--muted-foreground))"
-                            fontSize={12}
-                            tickFormatter={chart.yFormatter}
-                          />
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'hsl(var(--card))',
-                              border: '1px solid hsl(var(--border))',
-                              borderRadius: '8px',
-                            }}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey={chart.dataKey}
-                            stroke="hsl(var(--primary))"
-                            strokeWidth={2}
-                            dot={{ r: 4 }}
-                          />
-                        </LineChart>
-                      )}
-                      {chart.type === 'pie' && (
-                        <PieChart>
-                          <Pie
-                            data={chart.data}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            label={(entry) => `${entry.name}: ${entry.value}%`}
-                            outerRadius={100}
-                            dataKey="value"
-                          >
-                            {chart.data.map((entry: any, i: number) => (
-                              <Cell key={`cell-${i}`} fill={entry.fill || 'hsl(var(--primary))'} />
-                            ))}
-                          </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'hsl(var(--card))',
-                              border: '1px solid hsl(var(--border))',
-                              borderRadius: '8px',
-                            }}
-                          />
-                          <Legend />
-                        </PieChart>
-                      )}
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            // Default charts when 'todos' filter is active
-            <>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-heading">PIB Ecuador (Miles de millones USD)</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={pibTemporal}>
+                    <Legend />
+                    <Line
+                      type="monotone"
+                      dataKey="indicator1"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth={3}
+                      dot={{ r: 5 }}
+                      name={variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>].label}
+                      connectNulls={false}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="indicator2"
+                      stroke="#f59e0b"
+                      strokeWidth={3}
+                      dot={{ r: 5 }}
+                      name={variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>].label}
+                      connectNulls={false}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Comparative Statistics */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading">Análisis Estadístico Comparativo</CardTitle>
+                <p className="text-xs text-muted-foreground mt-1">Métricas de crecimiento y variabilidad</p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[comparisonMode.indicator1, comparisonMode.indicator2].map((indicatorKey) => {
+                    const indicatorConfig = variableConfigs[indicatorKey as Exclude<VariableKey, 'todos'>];
+                    const realData = indicatorConfig.chartData.filter(d => d.real).map(d => d.real!);
+                    const growth = realData.length > 1 ? ((realData[realData.length - 1] / realData[0] - 1) * 100) : 0;
+                    const avg = realData.reduce((a, b) => a + b, 0) / realData.length;
+
+                    return (
+                      <div key={indicatorKey} className="rounded-lg border p-4">
+                        <h4 className="font-semibold mb-3">{indicatorConfig.label}</h4>
+                        <div className="grid grid-cols-2 gap-3 text-sm">
+                          <div>
+                            <p className="text-muted-foreground text-xs">Crecimiento Total</p>
+                            <p className="font-bold text-lg">{growth > 0 ? '+' : ''}{growth.toFixed(1)}%</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">Promedio 2019-2030</p>
+                            <p className="font-bold text-lg">{indicatorConfig.tooltipFormatter(avg)}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">Valor Actual (2023)</p>
+                            <p className="font-medium">{indicatorConfig.tooltipFormatter(realData[realData.length - 1])}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground text-xs">Tendencia</p>
+                            <Badge variant={growth > 0 ? 'default' : 'destructive'}>
+                              {growth > 0 ? '↑ Creciente' : '↓ Decreciente'}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading">Análisis de Correlación</CardTitle>
+                <p className="text-xs text-muted-foreground mt-1">Relación entre indicadores</p>
+              </CardHeader>
+              <CardContent>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ScatterChart
+                      data={(() => {
+                        const config1 = variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>];
+                        const config2 = variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>];
+
+                        return config1.chartData
+                          .filter(d => d.real)
+                          .map((d1, i) => {
+                            const d2 = config2.chartData[i];
+                            return {
+                              x: d1.real,
+                              y: d2?.real,
+                              year: d1.year,
+                            };
+                          })
+                          .filter(d => d.x && d.y);
+                      })()}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis
+                        type="number"
+                        dataKey="x"
+                        name={variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>].label}
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={11}
+                      />
+                      <YAxis
+                        type="number"
+                        dataKey="y"
+                        name={variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>].label}
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={11}
+                      />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
+                        formatter={(value: number, name: string) => {
+                          const formatter = name === 'x'
+                            ? variableConfigs[comparisonMode.indicator1 as Exclude<VariableKey, 'todos'>].tooltipFormatter
+                            : variableConfigs[comparisonMode.indicator2 as Exclude<VariableKey, 'todos'>].tooltipFormatter;
+                          return formatter(value);
+                        }}
+                      />
+                      <Scatter
+                        dataKey="y"
+                        fill="hsl(var(--primary))"
+                        name="Correlación"
+                      />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="mt-4 text-center">
+                  <p className="text-xs text-muted-foreground">
+                    Cada punto representa un año. Una tendencia lineal indica alta correlación.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">{config && config.secondaryCharts ? (
+          // Render dynamic charts based on active filter config
+          config.secondaryCharts.map((chart, index) => (
+            <Card key={index}>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">{chart.title}</CardTitle>
+                  <ExportButton
+                    elementId={`overview-secondary-chart-${index}`}
+                    data={chart.data}
+                    filename={`${chart.title.replace(/\s+/g, '-')}`}
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div id={`overview-secondary-chart-${index}`} className="h-56 sm:h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    {chart.type === 'bar' && (
+                      <BarChart data={chart.data}>
                         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                         <XAxis
-                          dataKey="year"
+                          dataKey={chart.xKey}
                           stroke="hsl(var(--muted-foreground))"
                           fontSize={12}
-                          style={{ cursor: 'pointer' }}
                         />
-                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}B`} />
-                        <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} />
+                        <YAxis
+                          stroke="hsl(var(--muted-foreground))"
+                          fontSize={12}
+                          tickFormatter={chart.yFormatter}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: 'hsl(var(--card))',
+                            border: '1px solid hsl(var(--border))',
+                            borderRadius: '8px',
+                          }}
+                        />
+                        <Bar dataKey={chart.dataKey} radius={[4, 4, 0, 0]} fill="hsl(var(--primary))" />
+                      </BarChart>
+                    )}
+                    {chart.type === 'line' && (
+                      <LineChart data={chart.data}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                        <XAxis
+                          dataKey={chart.xKey}
+                          stroke="hsl(var(--muted-foreground))"
+                          fontSize={12}
+                        />
+                        <YAxis
+                          stroke="hsl(var(--muted-foreground))"
+                          fontSize={12}
+                          tickFormatter={chart.yFormatter}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: 'hsl(var(--card))',
+                            border: '1px solid hsl(var(--border))',
+                            borderRadius: '8px',
+                          }}
+                        />
                         <Line
                           type="monotone"
-                          dataKey="real"
-                          stroke="hsl(var(--foreground))"
+                          dataKey={chart.dataKey}
+                          stroke="hsl(var(--primary))"
                           strokeWidth={2}
-                          dot={{ r: 4, cursor: 'pointer' }}
-                          name="Real"
-                          onClick={(data) => {
-                            if (data && data.payload && data.payload.year) {
-                              toggleFilter('year', data.payload.year);
-                            }
-                          }}
+                          dot={{ r: 4 }}
                         />
                       </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="font-heading">Cobertura Educativa por Nivel</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={educacionPorNivel}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                        <XAxis
-                          dataKey="nivel"
-                          stroke="hsl(var(--muted-foreground))"
-                          fontSize={12}
-                          style={{ cursor: 'pointer' }}
-                        />
-                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `${v}%`} />
-                        <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} />
-                        <Bar
-                          dataKey="cobertura"
-                          radius={[4, 4, 0, 0]}
-                          name="Cobertura %"
-                          onClick={(data) => {
-                            if (data && data.nivel) {
-                              toggleFilter('nivel', data.nivel);
-                            }
-                          }}
+                    )}
+                    {chart.type === 'pie' && (
+                      <PieChart>
+                        <Pie
+                          data={chart.data}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={(entry) => `${entry.name}: ${entry.value}%`}
+                          outerRadius={100}
+                          dataKey="value"
                         >
-                          {educacionPorNivel.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={filters.nivel === entry.nivel ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.6)'}
-                              style={{ cursor: 'pointer' }}
-                            />
+                          {chart.data.map((entry: any, i: number) => (
+                            <Cell key={`cell-${i}`} fill={entry.fill || 'hsl(var(--primary))'} />
                           ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
+                        </Pie>
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: 'hsl(var(--card))',
+                            border: '1px solid hsl(var(--border))',
+                            borderRadius: '8px',
+                          }}
+                        />
+                        <Legend />
+                      </PieChart>
+                    )}
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          // Resumen General charts - Información consolidada de todos los indicadores
+          <>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Evolución de Indicadores Clave (2019-2023)</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-multiline"
+                    data={[]}
+                    filename="resumen-indicadores-evolucion"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Índice base 100 = 2019</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-multiline" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={[
+                      { year: '2019', poblacion: 100, pib: 100, alfabetizacion: 100, esperanzaVida: 100, idh: 100 },
+                      { year: '2020', poblacion: 101.2, pib: 92.5, alfabetizacion: 100.3, esperanzaVida: 99.0, idh: 99.5 },
+                      { year: '2021', poblacion: 101.7, pib: 96.2, alfabetizacion: 100.5, esperanzaVida: 99.7, idh: 100.7 },
+                      { year: '2022', poblacion: 102.3, pib: 103.8, alfabetizacion: 100.8, esperanzaVida: 100.3, idh: 101.4 },
+                      { year: '2023', poblacion: 102.9, pib: 107.5, alfabetizacion: 101.1, esperanzaVida: 100.7, idh: 101.9 },
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="year" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[90, 110]} />
+                      <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} />
+                      <Legend />
+                      <Line type="monotone" dataKey="poblacion" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4 }} name="Población" />
+                      <Line type="monotone" dataKey="pib" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="PIB" />
+                      <Line type="monotone" dataKey="alfabetizacion" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} name="Alfabetización" />
+                      <Line type="monotone" dataKey="esperanzaVida" stroke="#ec4899" strokeWidth={2} dot={{ r: 4 }} name="Esperanza Vida" />
+                      <Line type="monotone" dataKey="idh" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 4 }} name="IDH" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Indicadores Sociales Ecuador 2023</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-comparison"
+                    data={[]}
+                    filename="resumen-indicadores-sociales"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Valores actuales y meta nacional 2025</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-comparison" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={[
+                      { indicador: 'Alfabetización', actual: 94.4, meta: 96.0 },
+                      { indicador: 'Cobertura Educ.', actual: 96.8, meta: 98.0 },
+                      { indicador: 'Empleo Formal', actual: 42.3, meta: 50.0 },
+                      { indicador: 'Acceso Salud', actual: 68.0, meta: 75.0 },
+                      { indicador: 'IDH (×100)', actual: 74.0, meta: 78.0 },
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="indicador" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[0, 100]} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
+                        formatter={(value) => `${value}%`}
+                      />
+                      <Legend />
+                      <Bar dataKey="actual" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Actual 2023" />
+                      <Bar dataKey="meta" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} name="Meta 2025" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Composición Sectorial del PIB</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-sectores"
+                    data={[]}
+                    filename="resumen-pib-sectores"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Contribución al PIB nacional 2023</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-sectores" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: 'Servicios', value: 52.0, fill: 'hsl(var(--primary))' },
+                          { name: 'Industria', value: 28.0, fill: '#f59e0b' },
+                          { name: 'Agricultura', value: 12.0, fill: '#10b981' },
+                          { name: 'Petróleo', value: 8.0, fill: '#ef4444' },
+                        ]}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={(entry) => `${entry.name}: ${entry.value}%`}
+                        outerRadius={100}
+                        dataKey="value"
+                      >
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px',
+                        }}
+                      />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Componentes del Desarrollo Humano</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-social"
+                    data={[]}
+                    filename="resumen-desarrollo-humano"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Índice IDH por dimensión 2023</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-social" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      layout="vertical"
+                      data={[
+                        { dimension: 'Salud (Esp. Vida)', valor: 0.835 },
+                        { dimension: 'IDH Total', valor: 0.740 },
+                        { dimension: 'Educación', valor: 0.712 },
+                        { dimension: 'Ingreso per cápita', valor: 0.674 },
+                        { dimension: 'Gini (Desigualdad)', valor: 0.452 },
+                      ]}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis type="number" domain={[0, 1]} stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <YAxis type="category" dataKey="dimension" stroke="hsl(var(--muted-foreground))" fontSize={11} width={120} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
+                        formatter={(value: number) => value.toFixed(3)}
+                      />
+                      <Bar dataKey="valor" radius={[0, 4, 4, 0]} name="Índice (0-1)">
+                        {[
+                          { color: 'hsl(var(--success))' },
+                          { color: 'hsl(var(--primary))' },
+                          { color: 'hsl(var(--accent))' },
+                          { color: 'hsl(var(--warning))' },
+                          { color: '#ef4444' },
+                        ].map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Mercado Laboral 2022-2023</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-empleo"
+                    data={[]}
+                    filename="resumen-mercado-laboral"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Evolución trimestral del empleo</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-empleo" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={[
+                      { trimestre: 'T1-22', empleo: 42.1, desempleo: 3.9, subempleo: 23.4 },
+                      { trimestre: 'T2-22', empleo: 42.5, desempleo: 3.6, subempleo: 23.0 },
+                      { trimestre: 'T3-22', empleo: 42.8, desempleo: 3.4, subempleo: 22.5 },
+                      { trimestre: 'T4-22', empleo: 43.1, desempleo: 3.2, subempleo: 22.1 },
+                      { trimestre: 'T1-23', empleo: 43.5, desempleo: 2.9, subempleo: 21.8 },
+                      { trimestre: 'T2-23', empleo: 43.8, desempleo: 2.6, subempleo: 21.5 },
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="trimestre" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[0, 50]} />
+                      <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} />
+                      <Legend />
+                      <Bar dataKey="empleo" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} name="Empleo Formal %" />
+                      <Line type="monotone" dataKey="desempleo" stroke="#ef4444" strokeWidth={2} dot={{ r: 4 }} name="Desempleo %" />
+                      <Line type="monotone" dataKey="subempleo" stroke="#f59e0b" strokeWidth={2} dot={{ r: 4 }} name="Subempleo %" />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="font-heading">Formación Bruta Capital Fijo</CardTitle>
+                  <ExportButton
+                    elementId="overview-resumen-inversion"
+                    data={[]}
+                    filename="resumen-inversion-fbcf"
+                    size="sm"
+                    variant="ghost"
+                    showDataExport={false}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Inversión pública y privada (Miles Millones USD)</p>
+              </CardHeader>
+              <CardContent>
+                <div id="overview-resumen-inversion" className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={[
+                      { año: '2019', publica: 5.8, privada: 16.3 },
+                      { año: '2020', publica: 4.9, privada: 12.1 },
+                      { año: '2021', publica: 5.3, privada: 14.2 },
+                      { año: '2022', publica: 6.1, privada: 17.5 },
+                      { año: '2023', publica: 6.8, privada: 19.2 },
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis dataKey="año" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
+                        formatter={(value) => `$${value}B`}
+                      />
+                      <Legend />
+                      <Bar dataKey="publica" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Pública" />
+                      <Bar dataKey="privada" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} name="Privada" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
         </div>
       )}
     </motion.div>

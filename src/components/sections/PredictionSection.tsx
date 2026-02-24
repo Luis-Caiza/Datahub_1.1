@@ -503,6 +503,7 @@ export function PredictionSection() {
                     data={chartData}
                     filename={`${selectedIndicator}-prediction`}
                     size="sm"
+                    showDataExport={false}
                   />
                 </div>
               </div>

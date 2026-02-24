@@ -12,9 +12,9 @@ import { DataRepositorySection } from '@/components/sections/DataRepositorySecti
 import { cn } from '@/lib/utils';
 
 const sectionTitles: Record<string, string> = {
-  overview: 'Overview',
+  overview: 'Vista General',
   geographic: 'Análisis Geográfico',
-  analysis: 'Análisis & Drivers',
+  analysis: 'Correlación y Factores Clave',
   prediction: 'Centro de Predicción',
   scenarios: 'Laboratorio Prescriptivo',
   data: 'Repositorio de Datos',

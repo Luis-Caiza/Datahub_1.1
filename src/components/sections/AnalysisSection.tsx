@@ -60,7 +60,7 @@ export function AnalysisSection() {
       {/* Section Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-heading font-bold">Análisis de Drivers</h2>
+          <h2 className="text-2xl font-heading font-bold">Correlación y Factores Clave</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Correlaciones y variables explicativas del Ecuador
           </p>
@@ -117,6 +117,7 @@ export function AnalysisSection() {
               filename="educacion-cobertura-desercion"
               size="sm"
               variant="ghost"
+              showDataExport={false}
             />
           </div>
           <div id="analysis-education-chart" className="h-64 sm:h-80">
@@ -191,6 +192,7 @@ export function AnalysisSection() {
               filename="pib-esperanza-vida"
               size="sm"
               variant="ghost"
+              showDataExport={false}
             />
           </div>
           <p className="text-sm text-muted-foreground mb-4">Por provincia (correlación: 0.78)</p>

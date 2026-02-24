@@ -555,6 +555,7 @@ export function PrescriptiveSection() {
                   filename={`${selectedIndicator}-prescriptive`}
                   size="sm"
                   variant="ghost"
+                  showDataExport={false}
                 />
               </div>
             </div>
