@@ -59,9 +59,8 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
           isActive && 'bg-primary/10 text-primary border-l-2 border-l-primary hover:bg-primary/15'
         )}
         onClick={() => onSectionChange(item.id)}
-        data-maze="navigation-button"
-        data-maze-label={item.label}
-        data-maze-section={item.id}
+        aria-label={`Ir a ${item.label}`}
+        aria-current={isActive ? 'page' : undefined}
       >
         <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-primary')} />
         {!isCollapsed && <span className="truncate">{item.label}</span>}
@@ -88,6 +87,8 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
       animate={{ width: isCollapsed ? 64 : 256 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
       className="relative flex h-screen flex-col border-r border-sidebar-border bg-sidebar"
+      role="navigation"
+      aria-label="Navegación principal"
     >
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
@@ -118,8 +119,6 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
         size="icon"
         onClick={() => setIsCollapsed(!isCollapsed)}
         className="absolute -right-3 top-20 z-10 h-6 w-6 rounded-full"
-        data-maze="toggle-sidebar"
-        data-maze-label="Toggle Sidebar"
         aria-label={isCollapsed ? 'Expandir sidebar' : 'Contraer sidebar'}
       >
         {isCollapsed ? (

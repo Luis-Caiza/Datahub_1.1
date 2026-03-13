@@ -292,7 +292,6 @@ export function PrescriptiveSection() {
               setSelectedIndicator(v as IndicatorKey);
               updateURL({ indicator: v });
             }}
-            data-maze="prescriptive-indicator-select"
           >
             <SelectTrigger className="w-[200px] bg-secondary/50 border-0">
               <SelectValue placeholder="Seleccionar indicador" />
@@ -381,8 +380,6 @@ export function PrescriptiveSection() {
                   setSelectedIndicator(option.id as IndicatorKey);
                   updateURL({ indicator: option.id });
                 }}
-                data-maze="prescriptive-scenario-card"
-                data-maze-indicator={option.id}
               >
                 <CardContent className="p-3">
                   <div className="flex items-center justify-between mb-1">

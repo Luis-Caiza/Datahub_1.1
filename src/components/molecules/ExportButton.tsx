@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Image, FileSpreadsheet, Share2, FileImage } from 'lucide-react';
+import { Download, Image, FileSpreadsheet, Share2, FileImage, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,7 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { exportToPNG, exportToJPG, exportToSVG, exportToCSV, shareURL } from '@/lib/exportUtils';
+import { exportToPNG, exportToJPG, exportToSVG, exportToCSV, exportToExcel, exportToPDF, shareURL } from '@/lib/exportUtils';
 
 interface ExportButtonProps {
     elementId?: string;
@@ -62,6 +62,20 @@ export function ExportButton({
         }
     };
 
+    const handleExportExcel = () => {
+        if (data) {
+            exportToExcel(data, filename);
+            setOpen(false);
+        }
+    };
+
+    const handleExportPDF = () => {
+        if (elementId) {
+            exportToPDF(elementId, filename, { title: filename });
+            setOpen(false);
+        }
+    };
+
     const handleShare = () => {
         shareURL();
         setOpen(false);
@@ -104,6 +118,20 @@ export function ExportButton({
                         <DropdownMenuItem onClick={handleExportCSV} className="gap-2">
                             <FileSpreadsheet className="h-4 w-4" />
                             Exportar a CSV
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleExportExcel} className="gap-2">
+                            <FileSpreadsheet className="h-4 w-4 text-green-600" />
+                            Exportar a Excel
+                        </DropdownMenuItem>
+                    </>
+                )}
+
+                {showChartExport && elementId && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleExportPDF} className="gap-2">
+                            <FileText className="h-4 w-4 text-red-600" />
+                            Exportar a PDF
                         </DropdownMenuItem>
                     </>
                 )}

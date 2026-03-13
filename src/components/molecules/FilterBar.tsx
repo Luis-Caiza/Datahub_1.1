@@ -14,15 +14,15 @@ interface FilterBarProps {
 
 export function FilterBar({ className }: FilterBarProps) {
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-3 ${className}`} role="search" aria-label="Filtros de datos">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Filter className="h-4 w-4" />
+        <Filter className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline">Filtros:</span>
       </div>
-      
+
       <Select defaultValue="2024">
-        <SelectTrigger className="w-[130px] h-9 bg-secondary/50 border-0">
-          <Calendar className="mr-2 h-4 w-4 text-muted-foreground" />
+        <SelectTrigger className="w-[130px] h-9 bg-secondary/50 border-0" aria-label="Seleccionar año">
+          <Calendar className="mr-2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <SelectValue placeholder="Año" />
         </SelectTrigger>
         <SelectContent>
@@ -34,8 +34,8 @@ export function FilterBar({ className }: FilterBarProps) {
       </Select>
 
       <Select defaultValue="all">
-        <SelectTrigger className="w-[150px] h-9 bg-secondary/50 border-0">
-          <MapPin className="mr-2 h-4 w-4 text-muted-foreground" />
+        <SelectTrigger className="w-[150px] h-9 bg-secondary/50 border-0" aria-label="Seleccionar región">
+          <MapPin className="mr-2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <SelectValue placeholder="Región" />
         </SelectTrigger>
         <SelectContent>
@@ -47,8 +47,8 @@ export function FilterBar({ className }: FilterBarProps) {
       </Select>
 
       <Select defaultValue="all">
-        <SelectTrigger className="w-[150px] h-9 bg-secondary/50 border-0">
-          <Users className="mr-2 h-4 w-4 text-muted-foreground" />
+        <SelectTrigger className="w-[150px] h-9 bg-secondary/50 border-0" aria-label="Seleccionar segmento">
+          <Users className="mr-2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <SelectValue placeholder="Segmento" />
         </SelectTrigger>
         <SelectContent>
@@ -58,7 +58,7 @@ export function FilterBar({ className }: FilterBarProps) {
         </SelectContent>
       </Select>
 
-      <Button variant="ghost" size="sm" className="text-muted-foreground">
+      <Button variant="ghost" size="sm" className="text-muted-foreground" aria-label="Limpiar filtros">
         Limpiar
       </Button>
     </div>

@@ -1,15 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/organisms/Sidebar';
 import { Header } from '@/components/organisms/Header';
-import { OverviewSection } from '@/components/sections/OverviewSection';
-import { AnalysisSection } from '@/components/sections/AnalysisSection';
-import { PredictionSection } from '@/components/sections/PredictionSection';
-import { PrescriptiveSection } from '@/components/sections/PrescriptiveSection';
-import { GeographicSection } from '@/components/sections/GeographicSection';
-import { DataRepositorySection } from '@/components/sections/DataRepositorySection';
+import { ChartSkeleton } from '@/components/molecules/ChartSkeleton';
 import { cn } from '@/lib/utils';
+
+// Lazy loading de secciones para mejorar rendimiento
+const OverviewSection = lazy(() => import('@/components/sections/OverviewSection').then(m => ({ default: m.OverviewSection })));
+const AnalysisSection = lazy(() => import('@/components/sections/AnalysisSection').then(m => ({ default: m.AnalysisSection })));
+const PredictionSection = lazy(() => import('@/components/sections/PredictionSection').then(m => ({ default: m.PredictionSection })));
+const PrescriptiveSection = lazy(() => import('@/components/sections/PrescriptiveSection').then(m => ({ default: m.PrescriptiveSection })));
+const GeographicSection = lazy(() => import('@/components/sections/GeographicSection').then(m => ({ default: m.GeographicSection })));
+const DataRepositorySection = lazy(() => import('@/components/sections/DataRepositorySection').then(m => ({ default: m.DataRepositorySection })));
 
 const sectionTitles: Record<string, string> = {
   overview: 'Vista General',
@@ -51,14 +54,42 @@ export function DashboardLayout() {
 
   const renderSection = () => {
     const sections: Record<string, JSX.Element> = {
-      overview: <OverviewSection />,
-      geographic: <GeographicSection />,
-      analysis: <AnalysisSection />,
-      prediction: <PredictionSection />,
-      scenarios: <PrescriptiveSection />,
-      data: <DataRepositorySection />,
+      overview: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <OverviewSection />
+        </Suspense>
+      ),
+      geographic: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <GeographicSection />
+        </Suspense>
+      ),
+      analysis: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <AnalysisSection />
+        </Suspense>
+      ),
+      prediction: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <PredictionSection />
+        </Suspense>
+      ),
+      scenarios: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <PrescriptiveSection />
+        </Suspense>
+      ),
+      data: (
+        <Suspense fallback={<ChartSkeleton />}>
+          <DataRepositorySection />
+        </Suspense>
+      ),
     };
-    return sections[activeSection] || <OverviewSection />;
+    return sections[activeSection] || (
+      <Suspense fallback={<ChartSkeleton />}>
+        <OverviewSection />
+      </Suspense>
+    );
   };
 
   return (
